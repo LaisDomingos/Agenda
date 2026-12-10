@@ -1,0 +1,520 @@
+/* ===== A mesa, o livro e o virar de páginas ===== */
+
+.desk {
+  position: relative;
+  height: 100dvh;
+  isolation: isolate;
+  animation: fade-in 0.4s ease-out both;
+}
+
+/* ---------- livro aberto (computador e tablet deitado) ---------- */
+
+/* sem barra em cima: o caderno ocupa a mesa (embaixo fica espaço para a fitinha) */
+.desk--spread {
+  --book-h: min(calc(100dvh - 92px), 940px);
+  --book-w: min(calc(100vw - 170px), calc(var(--book-h) * 1.5), 1400px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 22px 0 58px;
+}
+
+.book {
+  position: relative;
+  flex: none;
+}
+
+.book--spread {
+  width: var(--book-w);
+  height: var(--book-h);
+  padding: 11px 13px;
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.1)),
+    var(--noise),
+    var(--cover);
+  box-shadow:
+    0 44px 70px -34px rgba(40, 22, 8, 0.6),
+    0 16px 30px -12px rgba(40, 22, 8, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 2px 0 rgba(255, 255, 255, 0.08);
+}
+
+.book__block {
+  position: relative;
+  height: 100%;
+}
+
+.book--spread .book__block {
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.07),
+    -2px 1px 0 var(--edge-1, var(--paper-2)),
+    -3px 2px 0 var(--edge-2, var(--paper-edge)),
+    -4px 2px 0 var(--edge-1, var(--paper-2)),
+    -5px 3px 0 var(--edge-2, var(--paper-edge)),
+    2px 1px 0 var(--edge-1, var(--paper-2)),
+    3px 2px 0 var(--edge-2, var(--paper-edge)),
+    4px 2px 0 var(--edge-1, var(--paper-2)),
+    5px 3px 0 var(--edge-2, var(--paper-edge));
+}
+
+/* abas de divisória na lateral */
+.tabs {
+  position: absolute;
+  top: 54px;
+  right: -42px;
+  z-index: -1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tab {
+  width: 54px;
+  padding: 16px 0 16px 12px;
+  border-radius: 0 10px 10px 0;
+  writing-mode: vertical-rl;
+  text-align: center;
+  font: 800 11.5px var(--font-ui);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(43, 33, 22, 0.7);
+  box-shadow:
+    2px 2px 5px rgba(0, 0, 0, 0.2),
+    inset -1px 0 0 rgba(255, 255, 255, 0.45);
+  transform: translateX(-9px);
+  transition: transform 0.18s;
+}
+
+.tab:hover,
+.tab.is-active {
+  transform: translateX(0);
+  color: #2b2116;
+}
+
+.tab--agenda {
+  background: #f4d47c;
+}
+.tab--rotina {
+  background: #b7d7a9;
+}
+.tab--ajustes {
+  background: #aacbe8;
+}
+
+/* do lado esquerdo: como ver a semana */
+.tabs--left {
+  right: auto;
+  left: -42px;
+}
+
+/* a mesma aba da direita, girada: o texto lê de baixo para cima e o transform
+   (aplicado depois do giro) continua escondendo a aba inativa sob o livro */
+.tabs--left .tab {
+  rotate: 180deg;
+}
+
+.tab--view {
+  background: #ecd9c2;
+}
+
+.tab--view.is-active {
+  background: #f6ecdc;
+}
+
+/* fitinha marcadora */
+.ribbon {
+  position: absolute;
+  bottom: -52px;
+  left: calc(50% + 26px);
+  z-index: -1;
+  width: 22px;
+  height: 86px;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.16), transparent 30%, rgba(255, 255, 255, 0.16) 62%, rgba(0, 0, 0, 0.12)),
+    var(--accent);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+  transform-origin: top center;
+  transition: transform 0.25s;
+}
+
+.ribbon span {
+  position: absolute;
+  inset: auto 0 18px;
+  writing-mode: vertical-rl;
+  font: 800 8.5px var(--font-ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.42);
+  line-height: 22px;
+}
+
+.ribbon:hover {
+  transform: rotate(-5deg) translateY(4px);
+}
+
+/* orelhas nos cantos das páginas */
+.corner {
+  position: absolute;
+  bottom: 0;
+  z-index: 6;
+  width: 42px;
+  height: 42px;
+  filter: drop-shadow(-1px -1px 1.5px rgba(40, 25, 10, 0.18));
+  transition:
+    width 0.2s,
+    height 0.2s,
+    opacity 0.15s;
+}
+
+.corner--next {
+  right: 0;
+  border-bottom-right-radius: 4px;
+  background:
+    linear-gradient(to top left, var(--cover) 0 calc(50% - 0.5px), transparent 50%),
+    linear-gradient(to bottom right, #fffaf0 0, var(--paper-2) 32%, #e2d6bf 50%, transparent 50%);
+}
+
+.corner--prev {
+  left: 0;
+  border-bottom-left-radius: 4px;
+  filter: drop-shadow(1px -1px 1.5px rgba(40, 25, 10, 0.18));
+  background:
+    linear-gradient(to top right, var(--cover) 0 calc(50% - 0.5px), transparent 50%),
+    linear-gradient(to bottom left, #fffaf0 0, var(--paper-2) 32%, #e2d6bf 50%, transparent 50%);
+}
+
+.corner:hover {
+  width: 56px;
+  height: 56px;
+}
+
+.stage.is-flipping ~ .corner {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- página única (celular e tablet em pé) ----------
+   Só o caderno na mesa: capa em volta da folha, costura na lombada, folhas
+   empilhadas na borda, divisórias saindo da direita e a fitinha embaixo. */
+
+.desk--single {
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--safe-t) + 12px) var(--safe-r) calc(var(--safe-b) + 50px) var(--safe-l);
+}
+
+.book--single {
+  flex: 1;
+  min-height: 0;
+  margin: 0 30px 0 8px;
+  padding: 8px 8px 9px 15px;
+  border-radius: 8px 16px 16px 8px;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.06) 7px, transparent 12px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.1)),
+    var(--noise),
+    var(--cover);
+  box-shadow:
+    0 22px 34px -18px rgba(40, 22, 8, 0.6),
+    0 5px 12px rgba(40, 22, 8, 0.2),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* costura da lombada */
+.book--single::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 6px;
+  border-left: 1.5px dashed rgba(255, 255, 255, 0.24);
+}
+
+@media (min-width: 640px) {
+  .book--single {
+    width: min(700px, calc(100% - 90px));
+    align-self: center;
+    margin: 4px auto 6px;
+  }
+}
+
+/* bloco de folhas: as de baixo aparecem na borda direita e no pé */
+.book--single .book__block {
+  border-radius: 2px 6px 6px 2px;
+  box-shadow:
+    1px 1px 0 var(--edge-1, var(--paper-2)),
+    2px 2px 0 var(--edge-2, var(--paper-edge)),
+    3px 2px 0 var(--edge-1, var(--paper-2)),
+    4px 3px 0 var(--edge-2, var(--paper-edge)),
+    5px 4px 0 var(--edge-1, var(--paper-2)),
+    5px 4px 3px rgba(40, 25, 10, 0.25);
+}
+
+/* divisórias saindo da borda direita */
+.tabs--single {
+  top: 56px;
+  right: -30px;
+  gap: 6px;
+}
+
+.tabs--single .tab {
+  width: 44px;
+  padding: 14px 0 14px 13px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  transform: translateX(-9px);
+}
+
+.tabs--single .tab:hover,
+.tabs--single .tab.is-active {
+  transform: translateX(0);
+}
+
+.tab--semana {
+  background: #f4d47c;
+}
+
+/* celular: a fitinha "hoje" pendura do pé do caderno */
+/* a palavra inteira fica abaixo da borda do caderno (antes saía cortada) */
+.book--single .ribbon {
+  bottom: -46px;
+  left: auto;
+  right: 26%;
+  width: 20px;
+  height: 60px;
+}
+
+/* só a orelha da direita (a folha vira pela borda de fora) */
+.book--single .corner--prev {
+  display: none;
+}
+
+.book--single .corner {
+  width: 34px;
+  height: 34px;
+}
+
+/* ---------- palco das páginas e a folha que vira ---------- */
+
+.stage {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.stage input,
+.stage textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.stage--single {
+  clip-path: inset(-36px -60px -36px 0);
+}
+
+.stage__pages {
+  position: absolute;
+  inset: 0;
+}
+
+.stage--spread .stage__pages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  perspective: 3600px;
+}
+
+.stage--single .stage__pages {
+  perspective: 1800px;
+}
+
+/* lombada */
+.stage--spread .stage__pages::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: rgba(60, 40, 20, 0.16);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.page {
+  position: relative;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--noise), var(--paper);
+  color: var(--ink);
+}
+
+.page--single {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px 8px 8px 3px;
+}
+
+.page--left {
+  border-radius: 4px 0 0 4px;
+}
+
+.page--right {
+  border-radius: 0 4px 4px 0;
+}
+
+.page--verso {
+  background: var(--noise), var(--paper-2);
+}
+
+.page__inner {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(34, 48, 79, 0.2) transparent;
+}
+
+/* sombra da dobra perto da lombada/encadernação */
+.page--left::after,
+.page--right::after,
+.page--single::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.page--left::after {
+  right: 0;
+  width: 52px;
+  background: linear-gradient(to left, rgba(70, 48, 22, 0.2), rgba(70, 48, 22, 0.05) 35%, transparent);
+}
+
+.page--right::after {
+  left: 0;
+  width: 52px;
+  background: linear-gradient(to right, rgba(70, 48, 22, 0.22), rgba(70, 48, 22, 0.05) 35%, transparent);
+}
+
+.page--single::after {
+  left: 0;
+  width: 24px;
+  background: linear-gradient(to right, rgba(70, 48, 22, 0.18), transparent);
+}
+
+.page__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.page--right .page__shade--under {
+  background: linear-gradient(to right, rgba(35, 22, 8, 0.55), rgba(35, 22, 8, 0.14) 40%, transparent 85%);
+}
+
+.page--left .page__shade--under {
+  background: linear-gradient(to left, rgba(35, 22, 8, 0.55), rgba(35, 22, 8, 0.14) 40%, transparent 85%);
+}
+
+.page--single .page__shade--under {
+  background: linear-gradient(to right, rgba(35, 22, 8, 0.5), rgba(35, 22, 8, 0.12) 45%, transparent);
+}
+
+.page--right .page__shade--land {
+  background: linear-gradient(to right, rgba(35, 22, 8, 0.5), transparent 55%);
+}
+
+.page--left .page__shade--land {
+  background: linear-gradient(to left, rgba(35, 22, 8, 0.5), transparent 55%);
+}
+
+.leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 10;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.leaf--right {
+  left: 50%;
+  width: 50%;
+  transform-origin: 0 50%;
+}
+
+.leaf--left {
+  left: 0;
+  width: 50%;
+  transform-origin: 100% 50%;
+}
+
+.leaf--single {
+  inset: 0;
+  transform-origin: 0 50%;
+}
+
+.leaf__face {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.leaf__face--front {
+  transform: rotateY(0deg);
+}
+
+.leaf__face--back {
+  transform: rotateY(180deg);
+}
+
+.leaf .page {
+  box-shadow: 0 0 22px rgba(30, 18, 6, 0.14);
+}
+
+.leaf__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.leaf--right .leaf__face--front .leaf__shade,
+.leaf--single .leaf__face--front .leaf__shade {
+  background: linear-gradient(to left, rgba(30, 18, 6, 0.42), rgba(30, 18, 6, 0.06));
+}
+
+.leaf--left .leaf__face--front .leaf__shade {
+  background: linear-gradient(to right, rgba(30, 18, 6, 0.42), rgba(30, 18, 6, 0.06));
+}
+
+.leaf--right .leaf__face--back .leaf__shade {
+  background: linear-gradient(to left, rgba(30, 18, 6, 0.4), transparent 75%);
+}
+
+.leaf--left .leaf__face--back .leaf__shade,
+.leaf--single .leaf__face--back .leaf__shade {
+  background: linear-gradient(to right, rgba(30, 18, 6, 0.4), transparent 75%);
+}
+
+.book--single .ribbon span {
+  bottom: 11px;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  line-height: 20px;
+}

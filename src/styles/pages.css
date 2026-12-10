@@ -1,0 +1,844 @@
+/* ===== Conteúdo das páginas ===== */
+
+/* ---- tipos de papel (pauta, pontilhado, quadriculado) ---- */
+
+.lined {
+  background-attachment: local;
+}
+
+.papel--pautado .lined {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--line) - 1px),
+    var(--rule) calc(var(--line) - 1px),
+    var(--rule) var(--line)
+  );
+}
+
+.papel--pontilhado .lined {
+  background-image: radial-gradient(circle at center, var(--dot) 0 1.1px, transparent 1.7px);
+  background-size: var(--line) var(--line);
+  background-position: calc(var(--line) / -2) calc(var(--line) / 2);
+}
+
+.papel--quadriculado .lined {
+  background-image:
+    linear-gradient(to bottom, transparent calc(var(--line) - 1px), var(--grid) calc(var(--line) - 1px)),
+    linear-gradient(to right, transparent calc(var(--line) - 1px), var(--grid) calc(var(--line) - 1px));
+  background-size: var(--line) var(--line);
+  background-position: 0 0;
+}
+
+/* ---- livro aberto: a semana em duas páginas ---- */
+
+/* dias do mesmo tamanho enquanto cabem; um dia cheio cresce (até um limite)
+   e os outros dividem o que sobra, para o "anotar…" não sumir na rolagem */
+.wk {
+  height: 100%;
+  display: grid;
+  grid-template-rows: repeat(4, minmax(auto, 1fr));
+  /* semana muito cheia (3–4 dias lotados na mesma página): a página rola */
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 18px 34px 18px 26px;
+}
+
+.page--right .wk {
+  padding: 18px 26px 18px 34px;
+}
+
+.wk__box {
+  display: flex;
+  flex-direction: column;
+  padding-top: 6px;
+}
+
+.wk__box + .wk__box {
+  border-top: 1.5px solid rgba(34, 48, 79, 0.45);
+}
+
+.wk__head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.wk__title {
+  font: 700 31px/1 var(--font-script);
+}
+
+.wk__range {
+  font: 700 11.5px var(--font-ui);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* o foco da semana nunca some quando os dias estão cheios:
+   título + frase + duas linhas para escrever; nada vaza para a segunda-feira */
+.wk__notes {
+  min-height: calc(40px + 22px + 2 * 27px + 14px);
+  overflow: hidden;
+  padding-bottom: 8px;
+}
+
+.wk__notes .wk__head,
+.wk__notes .wk__quote {
+  flex: none;
+}
+
+.wk__notes-text {
+  --line: 27px;
+  flex: 1;
+  min-height: 0;
+  margin-top: 6px;
+  overflow-y: auto;
+  font-size: 16px;
+}
+
+.daybox__head {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  height: 32px;
+}
+
+.daybox__name {
+  font: 700 27px/1 var(--font-script);
+}
+
+.daybox__num {
+  font: 600 21px/1 var(--font-script);
+  color: var(--ink-soft);
+}
+
+.daybox__count {
+  margin-left: auto;
+  font: 700 11.5px var(--font-ui);
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+}
+
+.daybox__count.is-all {
+  color: var(--ok);
+}
+
+.daybox.is-past .daybox__head {
+  opacity: 0.6;
+}
+
+/* corpo do dia: [tarefas (rola se encher)] [anotar… sempre à vista] [linhas em branco] */
+.daybox__body {
+  --line: 27px;
+  flex: 1;
+  min-height: calc(var(--line) * 2);
+  display: flex;
+  flex-direction: column;
+}
+
+.daybox__rest {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.daybox__body > .addline {
+  flex: none;
+}
+
+.daybox__list {
+  flex: 0 1 auto;
+  min-height: var(--line);
+  /* no máximo ~1/5 da página, arredondado para linhas inteiras da pauta */
+  max-height: max(calc(var(--line) * 3), round(down, calc(var(--book-h, 600px) * 0.2), var(--line)));
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(34, 48, 79, 0.18) transparent;
+}
+
+/* ---- celular: página do dia ---- */
+
+.dayp {
+  --line: 36px;
+  --item-size: 19px;
+  --time-col: 50px;
+  position: relative;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 16px 26px 12px;
+}
+
+/* a folha pautada do dia (abaixo do cabeçalho impresso) */
+.dayp__sheet {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin: 0 -16px -26px -12px;
+  padding: 10px 16px 26px 12px;
+}
+
+/* margem vermelha: o horário fica à esquerda dela */
+.dayp__sheet::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(12px + var(--time-col) - 3px);
+  border-left: 1.5px solid var(--margin-line);
+  pointer-events: none;
+}
+
+.dayp--half .dayp__sheet {
+  margin-bottom: -12px;
+  padding-bottom: 12px;
+}
+
+/* ---- cabeçalho impresso e a semana impressa ---- */
+.runhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px 6px;
+  border-bottom: 1px solid rgba(34, 48, 79, 0.35);
+  font: 700 10px var(--font-ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink-faint);
+}
+
+.runhead__month {
+  color: var(--ink-soft);
+}
+
+.wkend > .runhead {
+  margin: 16px 16px 0 12px;
+}
+
+.ov > .runhead {
+  margin: -4px -2px 14px;
+}
+
+.miniweek {
+  display: flex;
+  align-items: stretch;
+  margin: 2px -6px 0;
+  border-bottom: 1px solid rgba(34, 48, 79, 0.18);
+}
+
+.miniweek__arrow {
+  flex: none;
+  width: 22px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-faint);
+}
+
+.miniweek__days {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.miniday {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 0 4px;
+  color: var(--ink-soft);
+}
+
+.miniday__letter {
+  font: 700 9px var(--font-ui);
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+}
+
+.miniday__num {
+  position: relative;
+  z-index: 0;
+  width: 30px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  font: 600 19px/1 var(--font-script);
+}
+
+/* o dia aberto: marca-texto */
+.miniday.is-active .miniday__num {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.miniday.is-active .miniday__num::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 9px 1px 2px;
+  border-radius: 3px 6px 4px 7px;
+  background: var(--marker);
+  transform: rotate(-3deg);
+}
+
+/* hoje: circulado a caneta */
+.miniday.is-today .miniday__num::before {
+  content: '';
+  position: absolute;
+  inset: -1px -2px 0;
+  border: 1.8px solid var(--stamp);
+  border-radius: 52% 46% 54% 44% / 56% 46% 54% 44%;
+  transform: rotate(-9deg);
+  opacity: 0.85;
+}
+
+/* tracinho embaixo: falta algo (cor da fita) ou tudo riscado (verde) */
+.miniday__tick {
+  width: 10px;
+  height: 2px;
+  margin-top: 1px;
+  border-radius: 2px;
+}
+
+.miniday__tick.is-pending {
+  background: var(--accent);
+}
+
+.miniday__tick.is-done {
+  background: var(--ok);
+}
+
+.dayp__head {
+  padding-left: calc(var(--time-col) + 8px);
+  margin-bottom: 8px;
+}
+
+.dayp__weekday {
+  font: 700 42px/1.05 var(--font-script);
+}
+
+.dayp__date {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 18px/1.3 var(--font-hand);
+  color: var(--ink-soft);
+}
+
+.dayp__meta {
+  margin-top: 4px;
+  font: 700 11.5px var(--font-ui);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.dayp__list {
+  flex: 1;
+  min-height: calc(var(--line) * 8);
+}
+
+/* "revisar o dia" escrito a lápis no pé da página */
+.dayp__review {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 0 0 calc(var(--time-col) + 8px);
+  padding: 2px 0;
+  border-bottom: 1.5px dashed currentColor;
+  font: 17px var(--font-hand);
+  color: var(--ink-soft);
+}
+
+.dayp__review:hover {
+  color: var(--ink);
+}
+
+/* ---- celular: abertura da semana ---- */
+
+.ov {
+  --line: 34px;
+  padding: 18px 18px 28px 22px;
+}
+
+.ov__title {
+  font: 700 42px/1.05 var(--font-script);
+}
+
+.ov__range {
+  font: 18px/1.3 var(--font-hand);
+  color: var(--ink-soft);
+}
+
+.ov__notes {
+  margin: 16px 0 14px;
+}
+
+.ov__label {
+  margin-bottom: 2px;
+  font: 700 11.5px var(--font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.ov__days {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  border-top: 1.5px solid rgba(34, 48, 79, 0.45);
+}
+
+.ov__day {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 6.6em minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 10px;
+  padding: 11px 4px;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+}
+
+.ov__wd {
+  font: 700 25px/1 var(--font-script);
+  white-space: nowrap;
+}
+
+.ov__wd b {
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.ov__preview {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 16px var(--font-hand);
+  color: var(--ink-soft);
+}
+
+.ov__count {
+  font: 700 12px var(--font-ui);
+  color: var(--ink-faint);
+}
+
+.ov__count.is-all {
+  color: var(--ok);
+}
+
+/* ---- páginas de rotina e ajustes ---- */
+
+.sheetpage {
+  --line: 34px;
+  padding: 22px 28px 28px;
+}
+
+.page--right .sheetpage {
+  padding-left: 36px;
+}
+
+.page--left .sheetpage {
+  padding-right: 36px;
+}
+
+.sheetpage__head {
+  margin-bottom: 16px;
+}
+
+.sheetpage__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 38px/1.1 var(--font-script);
+}
+
+.sheetpage__title--sm {
+  font-size: 31px;
+}
+
+.sheetpage__lead {
+  margin-top: 6px;
+  font: 16px/1.45 var(--font-hand);
+  color: var(--ink-soft);
+}
+
+.page-split {
+  margin: 0 24px;
+  border: 0;
+  border-top: 1.5px dashed rgba(34, 48, 79, 0.22);
+}
+
+.empty {
+  font: 17px/1.5 var(--font-hand);
+  color: var(--ink-faint);
+}
+
+.rlist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rlist__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  min-height: var(--line);
+}
+
+.rlist__off {
+  width: 30px;
+  height: var(--line);
+  display: grid;
+  place-items: center;
+  margin-left: -4px;
+  color: var(--ink-faint);
+  font: 700 20px var(--font-ui);
+}
+
+.rlist__body {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 10px;
+  min-width: 0;
+  padding-left: 4px;
+  text-align: left;
+  font: 18px/var(--line) var(--font-hand);
+  color: var(--ink);
+}
+
+.rlist__title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rlist__title b {
+  color: var(--ink-soft);
+}
+
+.rlist__title.is-done .strike {
+  background-size: 100% 0.55em;
+  color: var(--ink-faint);
+}
+
+.rlist__days {
+  font: 700 11px/var(--line) var(--font-ui);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.rform {
+  display: flex;
+  flex-direction: column;
+}
+
+.rform > .btn {
+  align-self: flex-start;
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 40px));
+  gap: 6px;
+}
+
+.days__day {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.5px solid rgba(34, 48, 79, 0.28);
+  font: 800 14px var(--font-ui);
+  color: var(--ink-soft);
+}
+
+.days__day.is-on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fbf6ea;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.chip {
+  padding: 6px 12px;
+  border: 1.5px solid rgba(34, 48, 79, 0.18);
+  border-radius: 99px;
+  font: 700 12.5px var(--font-ui);
+  color: var(--ink-soft);
+}
+
+.chip.is-on {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.tip {
+  margin-top: 24px;
+  padding: 12px 14px;
+  background: linear-gradient(170deg, #fff4ab, #fde984);
+  color: #3b3320;
+  font: 15px/1.45 var(--font-hand);
+  transform: rotate(-0.7deg);
+  box-shadow: 0 8px 14px -8px rgba(40, 25, 10, 0.4);
+}
+
+.setting {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 0 12px;
+  border-top: 1px solid var(--rule);
+}
+
+.setting__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.setting__text h3 {
+  font: 700 21px/1.2 var(--font-hand);
+}
+
+.setting__text p {
+  margin-top: 3px;
+  font: 14px/1.45 var(--font-ui);
+  color: var(--ink-soft);
+}
+
+.setting__time {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -2px 0 12px;
+  font: 17px var(--font-hand);
+  color: var(--ink-soft);
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 50px;
+  height: 30px;
+  margin-top: 2px;
+  border-radius: 99px;
+  background: rgba(34, 48, 79, 0.2);
+  transition: background-color 0.2s;
+}
+
+.switch__knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s;
+}
+
+.switch[aria-checked='true'] {
+  background: var(--ink);
+}
+
+.switch[aria-checked='true'] .switch__knob {
+  transform: translateX(20px);
+}
+
+.note-block {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1.5px dashed rgba(34, 48, 79, 0.2);
+  border-radius: 12px;
+  background: rgba(34, 48, 79, 0.035);
+}
+
+.note-block h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font: 800 14px var(--font-ui);
+}
+
+.note-block p {
+  margin-bottom: 10px;
+  font: 14px/1.45 var(--font-ui);
+  color: var(--ink-soft);
+}
+
+.note-block p.hint {
+  margin: 10px 0 0;
+  color: var(--ink-faint);
+  font-size: 12.5px;
+}
+
+.row-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+
+
+
+.papers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.paper-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 12px;
+  font: 700 12px var(--font-ui);
+  color: var(--ink-soft);
+}
+
+.paper-opt.is-on {
+  background: rgba(34, 48, 79, 0.08);
+  color: var(--ink);
+}
+
+.paper-opt__sample {
+  --line: 12px;
+  width: 66px;
+  height: 52px;
+  border-radius: 4px;
+  background-color: var(--paper);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+}
+
+.paper-opt.papel--pautado .paper-opt__sample {
+  background-image: repeating-linear-gradient(to bottom, transparent 0 11px, var(--rule) 11px 12px);
+  background-size: auto;
+}
+
+.paper-opt.papel--pontilhado .paper-opt__sample {
+  background-image: radial-gradient(circle at center, var(--dot) 0 1px, transparent 1.5px);
+  background-size: 12px 12px;
+  background-position: -6px 6px;
+}
+
+.paper-opt.papel--quadriculado .paper-opt__sample {
+  background-image:
+    linear-gradient(to bottom, transparent 11px, var(--grid) 11px),
+    linear-gradient(to right, transparent 11px, var(--grid) 11px);
+  background-size: 12px 12px;
+  background-position: 0 0;
+}
+
+@media (max-width: 380px) {
+  .dayp {
+    --item-size: 18px;
+    --time-col: 44px;
+  }
+  .dayp__weekday,
+  .ov__title {
+    font-size: 36px;
+  }
+  .sheetpage {
+    padding: 18px 18px 24px;
+  }
+}
+
+/* ---- livro aberto, um dia por folha: sábado e domingo dividem a página ---- */
+.wkend {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.dayp--half {
+  --line: 32px;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(34, 48, 79, 0.18) transparent;
+}
+
+.dayp--half + .dayp--half {
+  border-top: 1.5px solid rgba(34, 48, 79, 0.45);
+}
+
+.dayp--half .dayp__weekday {
+  font-size: 34px;
+}
+
+.dayp--half .dayp__list {
+  min-height: calc(var(--line) * 2);
+}
+
+/* link discreto "planejar a semana" (sem barra em cima, ele mora na página) */
+.plan-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 10px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font: 700 11px var(--font-ui);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--ink-soft);
+  vertical-align: baseline;
+}
+
+.plan-link:hover {
+  background: rgba(34, 48, 79, 0.08);
+  color: var(--ink);
+}
+
+.wk__head .plan-link {
+  margin-left: auto;
+}
+
+/* contador do dia que abre a revisão */
+.daybox__count--btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: var(--ink-soft);
+}
+
+.daybox__count--btn:hover {
+  background: rgba(34, 48, 79, 0.08);
+  color: var(--ink);
+}
+
+/* "planejar a semana" da visão da semana, a lápis */
+.ov__plan.pencil {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  border-bottom: 1.5px dashed currentColor;
+  font: 17px var(--font-hand);
+  color: var(--ink-soft);
+}

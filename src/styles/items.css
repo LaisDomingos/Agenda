@@ -1,0 +1,320 @@
+/* ===== Linhas de tarefa: caixinha, risco à caneta, horário na margem ===== */
+
+.item {
+  display: grid;
+  grid-template-columns: var(--time-col, 0px) auto minmax(0, 1fr);
+  align-items: start;
+  min-height: var(--line);
+  font: var(--item-size, 18px) / var(--line) var(--font-hand);
+  color: var(--ink);
+}
+
+.item--compact {
+  --item-size: 16px;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.item__time {
+  overflow: hidden;
+  padding-right: 12px;
+  white-space: nowrap;
+  text-align: right;
+  font-size: 0.8em;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.item--compact .item__time {
+  display: none;
+}
+
+/* line-height: 1 nos pedaços com outra fonte/tamanho: sem isso a linha
+   cresce meio pixel e sai da pauta */
+.item__tinline {
+  display: none;
+  margin-right: 5px;
+  line-height: 1;
+  font-size: 0.84em;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.item--compact .item__tinline {
+  display: inline;
+}
+
+/* ---- caixinha ---- */
+
+.check {
+  width: 32px;
+  height: var(--line);
+  margin-left: -4px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+
+.item--compact .check {
+  width: 25px;
+  margin-left: -3px;
+}
+
+.check svg {
+  width: 20px;
+  height: 20px;
+  overflow: visible;
+  transition: transform 0.12s;
+}
+
+.item--compact .check svg {
+  width: 16px;
+  height: 16px;
+}
+
+.check:active svg {
+  transform: scale(0.85);
+}
+
+.check__box {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  opacity: 0.78;
+}
+
+.check__mark,
+.check__dash {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.check__mark {
+  transition: stroke-dashoffset 0.24s ease-out 0.03s;
+}
+
+.check[aria-checked='true'] .check__mark {
+  stroke-dashoffset: 0;
+}
+
+.check__dash {
+  animation: draw 0.25s ease-out forwards;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.is-done .check,
+.is-skipped .check,
+.is-missed .check {
+  color: var(--ink-soft);
+}
+
+/* feito: visto verde */
+.check--done .check__mark {
+  stroke: var(--ok);
+  stroke-width: 2.8;
+}
+
+/* não feito: X vermelho, traçado à mão (as duas pernas, uma depois da outra) */
+.check__x path {
+  fill: none;
+  stroke: var(--danger);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 0.16s ease-out forwards;
+}
+
+.check__x path + path {
+  animation-delay: 0.14s;
+}
+
+/* não feito: o texto fica, sem risco, num tom mais apagado */
+.is-missed .item__title {
+  color: var(--ink-soft);
+}
+
+/* ---- texto ---- */
+
+.item__body {
+  display: block;
+  min-width: 0;
+  padding: 0 2px 0 4px;
+  border-radius: 6px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item__line {
+  display: block;
+}
+
+.item__title {
+  overflow-wrap: anywhere;
+}
+
+/* risco feito à caneta (desenha da esquerda para a direita, linha por linha) */
+.strike {
+  padding: 0 0.06em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'%3E%3Cpath d='M1 7.4C14 5.6 27 8.2 41 6.5S70 5 84 6.6 96 6 99 6.2' fill='none' stroke='%2322304f' stroke-width='2.1' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+    no-repeat 0 60% / 0% 0.6em;
+  transition:
+    background-size 0.4s cubic-bezier(0.55, 0.1, 0.3, 1),
+    color 0.3s;
+}
+
+.is-done .strike {
+  background-size: 100% 0.6em;
+  color: var(--ink-faint);
+}
+
+.is-skipped .item__title {
+  color: var(--ink-faint);
+  font-style: italic;
+}
+
+.item__icon,
+.item__carried {
+  display: inline-block;
+  margin-left: 5px;
+  line-height: 1;
+  vertical-align: -1px;
+  color: var(--ink-faint);
+}
+
+.item__tag {
+  margin-left: 6px;
+  font: 800 10px/1 var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* observação a lápis, na linha de baixo */
+.item__note {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  font-size: 0.8em;
+  font-weight: 300;
+  line-height: var(--line);
+  color: var(--pencil);
+  white-space: pre-line;
+}
+
+.item__note::before {
+  content: '↳ ';
+}
+
+.item--compact .item__note {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+
+.is-done .item__note {
+  opacity: 0.6;
+}
+
+@media (hover: hover) {
+  .item__body:hover .item__title {
+    text-decoration: underline dotted rgba(34, 48, 79, 0.35);
+    text-underline-offset: 4px;
+  }
+}
+
+/* ---- linha em branco para anotar ---- */
+
+.addline > * {
+  opacity: 0.8;
+}
+
+.addline:focus-within > * {
+  opacity: 1;
+}
+
+
+
+.addline__plus {
+  width: 32px;
+  height: var(--line);
+  margin-left: -4px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-faint);
+}
+
+.item--compact .addline__plus {
+  width: 25px;
+  margin-left: -3px;
+}
+
+.addline__input {
+  width: 100%;
+  min-width: 0;
+  height: var(--line);
+  padding: 0 2px 0 4px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  line-height: var(--line);
+  color: var(--ink);
+}
+
+.addline__input::placeholder {
+  color: var(--ink-faint);
+  opacity: 1;
+}
+
+.addline__input:focus::placeholder {
+  opacity: 0.6;
+}
+
+/* ---- campo de texto pautado ---- */
+
+.paper-text {
+  display: block;
+  width: 100%;
+  padding: 0 2px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background-color: transparent;
+  font: 17px / var(--line) var(--font-hand);
+  color: var(--ink);
+}
+
+.paper-text--grow {
+  overflow: hidden;
+}
+
+.paper-text::placeholder {
+  color: var(--ink-faint);
+  opacity: 1;
+}
+
+/* fim do horário, a lápis depois do título (no compacto o intervalo já vai antes) */
+.item__until {
+  margin-left: 6px;
+  line-height: 1;
+  font-size: 0.78em;
+  font-weight: 700;
+  color: var(--pencil);
+  white-space: nowrap;
+}
+
+.item--compact .item__until {
+  display: none;
+}

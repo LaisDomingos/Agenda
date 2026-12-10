@@ -1,0 +1,258 @@
+/* ===== Desenhos e frases das páginas ===== */
+
+.art {
+  --art-ink: #6f8f6a;
+  --art-wash: #c4d8b2;
+  --art-gold: #c29a43;
+  display: block;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.art--celeste {
+  --art-ink: #56699a;
+  --art-wash: #cfd8f0;
+}
+
+.art--cafe {
+  --art-ink: #8b6a50;
+  --art-wash: #ecd3b6;
+}
+
+.art path,
+.art circle,
+.art ellipse {
+  fill: none;
+  stroke: var(--art-ink);
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.art .art__thin {
+  stroke-width: 0.85;
+  opacity: 0.85;
+}
+
+.art .art__dash {
+  stroke-dasharray: 2.5 2.5;
+}
+
+.art .art__fill {
+  fill: color-mix(in srgb, var(--art-ink) 28%, transparent);
+}
+
+.art .art__star,
+.art .art__dot {
+  fill: var(--art-gold);
+  stroke: none;
+}
+
+.art .art__flame {
+  fill: color-mix(in srgb, #e3a03c 55%, transparent);
+  stroke: #c47a2c;
+}
+
+.art .art__ribbon {
+  fill: color-mix(in srgb, #c2453b 40%, transparent);
+  stroke: #a5463c;
+}
+
+/* mancha de aquarela atrás do traço */
+.art .art__wash {
+  fill: var(--art-wash);
+  stroke: none;
+  opacity: 0.55;
+  filter: var(--wc);
+}
+
+/* ---- frases ---- */
+
+.quote {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.quote blockquote {
+  margin: 0;
+  max-width: 30em;
+  font: 400 19px/1.35 var(--font-script);
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+
+.flourish {
+  width: 92px;
+  height: 10px;
+  overflow: visible;
+}
+
+.flourish path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent) 80%, #6b5a3a);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.flourish .flourish__gem {
+  fill: color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+/* ---- onde ficam nas páginas ---- */
+
+/* página do dia: desenho no canto do cabeçalho, frase no pé */
+.dayp__head {
+  position: relative;
+}
+
+.dayp__art {
+  position: absolute;
+  top: -6px;
+  right: 0;
+  width: 92px;
+  height: 92px;
+  opacity: 0.92;
+}
+
+.dayp--half .dayp__art {
+  width: 62px;
+  height: 62px;
+  top: -4px;
+}
+
+.dayp__quote {
+  margin: 22px 8px 6px;
+}
+
+/* foco da semana: frase embaixo do título, desenho no canto da caixa */
+.wk__notes {
+  position: relative;
+}
+
+.wk__quote {
+  align-items: flex-start;
+  margin: -2px 0 2px;
+}
+
+.wk__quote blockquote {
+  font-size: 16px;
+  text-align: left;
+}
+
+.wk__art {
+  position: absolute;
+  right: -2px;
+  bottom: 4px;
+  width: 64px;
+  height: 64px;
+  opacity: 0.85;
+}
+
+/* metas: desenho no canto do título */
+.goals .sheetpage__head {
+  position: relative;
+}
+
+.goals__art {
+  position: absolute;
+  top: -10px;
+  right: -4px;
+  width: 84px;
+  height: 84px;
+}
+
+/* visão da semana (celular) */
+.ov__quote {
+  margin: 4px 0 10px;
+}
+
+/* primeira página por baixo da capa */
+.firstpage__art {
+  width: 110px;
+  height: 110px;
+  margin-bottom: 6px;
+}
+
+.firstpage__quote {
+  margin-top: 18px;
+  max-width: 80%;
+}
+
+/* pré-visualização nos ajustes */
+.art-opts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.art-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px 6px;
+  border: 1.5px solid rgba(34, 48, 79, 0.14);
+  border-radius: 10px;
+  font: 700 11.5px var(--font-ui);
+  color: var(--ink-soft);
+}
+
+.art-opt.is-on {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.art-opt .art,
+.art-opt__none {
+  width: 52px;
+  height: 52px;
+}
+
+.art-opt__none {
+  display: grid;
+  place-items: center;
+  font: 26px var(--font-hand);
+  color: var(--ink-faint);
+}
+
+.dayp__head:has(.dayp__art) {
+  padding-right: 84px;
+}
+
+.dayp--half .dayp__head:has(.dayp__art) {
+  padding-right: 58px;
+}
+
+/* folha estreita (celular): o desenho desce para o pé da página, junto da frase */
+.dayp__foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 18px;
+}
+
+.dayp__footart {
+  width: 86px;
+  height: 86px;
+  margin-bottom: -6px;
+}
+
+.dayp__foot .dayp__quote {
+  margin-top: 0;
+}
+
+.desk--single .dayp__art {
+  display: none;
+}
+
+.desk--single .dayp__head:has(.dayp__art) {
+  padding-right: 0;
+}
+
+.desk--spread .dayp__footart {
+  display: none;
+}
