@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import { CornerDownRight, Repeat } from 'lucide-react'
 import { CheckBox, checkLabel } from '../ui/CheckBox'
-import { formatRange, formatTime, spokenRange } from '../../lib/time'
+import { formatRange, spokenRange } from '../../lib/time'
 import { cls } from '../../lib/utils'
 import { relativeDay } from '../../lib/dates'
 import { statusOf, toggleItem, type DayItem } from '../../store/items'
@@ -16,9 +16,6 @@ interface Props {
 
 export const TaskItem = memo(function TaskItem({ item, compact }: Props) {
   const today = useToday()
-  // na margem vai o início; o fim aparece a lápis depois do título ("até 15h")
-  const time = item.time ? formatTime(item.time) : null
-  const until = item.time && item.endTime ? formatTime(item.endTime) : null
   const status = item.done ? 'feita' : item.missed ? 'não feita' : item.skipped ? 'pulada' : 'a fazer'
 
   return (
@@ -32,9 +29,8 @@ export const TaskItem = memo(function TaskItem({ item, compact }: Props) {
         item.kind === 'routine' && 'item--routine',
       )}
     >
-      <span className="item__time" aria-hidden={!time}>
-        {time}
-      </span>
+      {/* margem vazia: o horário vai depois do texto ("Academia [9h–18h]") */}
+      <span className="item__time" aria-hidden />
       <CheckBox
         state={statusOf(item)}
         skipped={item.skipped}
@@ -49,11 +45,10 @@ export const TaskItem = memo(function TaskItem({ item, compact }: Props) {
         aria-label={`${item.title}${item.time ? `, ${spokenRange(item.time, item.endTime)}` : ''}, ${status}. Abrir detalhes`}
       >
         <span className="item__line">
-          {item.time && <span className="item__tinline">{formatRange(item.time, item.endTime)}</span>}
           <span className="item__title">
             <span className="strike">{item.title}</span>
           </span>
-          {until && <span className="item__until">até {until}</span>}
+          {item.time && <span className="item__tinline">[{formatRange(item.time, item.endTime)}]</span>}
           {item.kind === 'routine' && <Repeat className="item__icon" size={13} aria-hidden />}
           {item.carriedFrom && (
             <span className="item__carried" title={`Veio de ${relativeDay(item.carriedFrom, today)}`}>
