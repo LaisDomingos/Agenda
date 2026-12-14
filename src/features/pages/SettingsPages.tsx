@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Bell, BellOff, Download, LogOut, Smartphone, Upload } from 'lucide-react'
+import { Bell, BellOff, Download, LogOut, RefreshCw, Smartphone, Upload } from 'lucide-react'
 import { useAuth } from '../../auth/AuthProvider'
 import { cls } from '../../lib/utils'
 import { askNotificationPermission, notificationPermission, notify, type PermissionState } from '../../lib/notify'
@@ -21,6 +21,33 @@ import {
 } from '../../store/types'
 import { Flourish, PageArt } from '../art/Art'
 import { toast } from '../../store/ui'
+import { syncNow, useSyncStatus, type SyncPhase } from '../../sync/sync'
+
+const SYNC_TEXT: Record<SyncPhase, string> = {
+  off: '',
+  syncing: 'Sincronizando…',
+  ok: 'Sincronizado com seus outros aparelhos.',
+  offline: 'Sem internet: as mudanças ficam guardadas aqui e sobem quando a conexão voltar.',
+  error: 'Não deu para sincronizar agora. A agenda tenta de novo sozinha.',
+}
+
+/** Estado da sincronização com o Supabase. */
+function SyncLine() {
+  const { phase, pending } = useSyncStatus()
+  if (phase === 'off') return null
+  const waiting = pending > 0 && phase !== 'syncing' ? ` (${pending} ${pending === 1 ? 'mudança esperando' : 'mudanças esperando'})` : ''
+  return (
+    <p className="hint">
+      {SYNC_TEXT[phase]}
+      {waiting}{' '}
+      {phase !== 'syncing' && (
+        <button type="button" className="btn btn--sm btn--ghost" onClick={() => void syncNow()}>
+          <RefreshCw size={13} aria-hidden /> Sincronizar
+        </button>
+      )}
+    </p>
+  )
+}
 
 const ART_NAMES: Record<ArtTheme, string> = { botanico: 'Botânico', celeste: 'Céu', cafe: 'Café', nenhum: 'Sem desenhos' }
 const TONE_NAMES: Record<PaperTone, string> = { marfim: 'Marfim', branco: 'Branco', polen: 'Pólen' }
@@ -348,6 +375,7 @@ function AccountBlock() {
         )}
       </form>
       <p className="hint">{user.local ? 'Modo local: os dados ficam só neste aparelho.' : user.email}</p>
+      {!user.local && <SyncLine />}
       <div className="row-btns">
         <button type="button" className="btn btn--sm" onClick={exportData}>
           <Download size={15} aria-hidden /> Baixar backup

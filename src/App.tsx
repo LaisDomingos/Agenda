@@ -4,6 +4,7 @@ import { Cover } from './features/cover/Cover'
 import { Notebook } from './features/book/Notebook'
 import { PwaRegister } from './features/pwa/PwaRegister'
 import { lastCoverColor, openUserAgenda, paperClasses, useAgenda } from './store/agenda'
+import { startSync, stopSync } from './sync/sync'
 
 export function App() {
   const { status, user, recovery } = useAuth()
@@ -25,6 +26,7 @@ export function App() {
   }, [status])
 
   const userId = user?.id ?? null
+  const cloud = !!user && !user.local
   useEffect(() => {
     if (!userId) {
       setReadyFor(null)
@@ -32,12 +34,16 @@ export function App() {
     }
     let alive = true
     void openUserAgenda(userId).then(() => {
-      if (alive) setReadyFor(userId)
+      if (!alive) return
+      setReadyFor(userId)
+      // com o Supabase: a agenda deste aparelho passa a sincronizar com o banco
+      if (cloud) startSync(userId)
     })
     return () => {
       alive = false
+      stopSync()
     }
-  }, [userId])
+  }, [userId, cloud])
 
   const ready = !!userId && readyFor === userId
 

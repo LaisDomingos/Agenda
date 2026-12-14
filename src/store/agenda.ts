@@ -99,7 +99,7 @@ export function lastCoverColor(): CoverColor {
   const v = localStorage.getItem(COVER_KEY)
   return (COVER_COLORS as readonly string[]).includes(v ?? '') ? (v as CoverColor) : DEFAULT_SETTINGS.cover
 }
-const rememberCover = (c: CoverColor) => localStorage.setItem(COVER_KEY, c)
+export const rememberCover = (c: CoverColor) => localStorage.setItem(COVER_KEY, c)
 
 export const useAgenda = create<AgendaState>()(
   persist(

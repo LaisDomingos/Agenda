@@ -3,7 +3,7 @@
 Agenda pessoal com cara de caderno de papel. A capa abre, as páginas viram e você risca o que fez.
 É um PWA: dá para instalar no celular e no computador, e funciona sem internet.
 
-Por enquanto é **só o frontend**. O login usa o Supabase, mas as tarefas ficam guardadas no aparelho (veja [Limitações](#limitações)).
+O login e os dados ficam no Supabase, e cada aparelho guarda uma cópia para funcionar sem internet (veja [Banco de dados](#banco-de-dados-supabase)).
 
 ## O que tem
 
@@ -57,9 +57,33 @@ npm run icons      # gera de novo os ícones a partir de public/logo.svg
    ```
    Em projetos antigos, use `VITE_SUPABASE_ANON_KEY`.
 3. Em *Authentication → URL Configuration*, ponha o endereço do app em **Site URL** e em **Redirect URLs** (por exemplo `http://localhost:5173` e o endereço de produção). O link mágico, a confirmação de cadastro e o "esqueci a senha" voltam para esse endereço.
-4. Reinicie o `npm run dev`.
+4. Rode as migrations do banco (veja abaixo).
+5. Reinicie o `npm run dev`.
 
 A etiqueta da capa ("esta agenda pertence a…") é onde você **entra**: e-mail e senha, link mágico ou "esqueci a senha". Em **"agenda nova? cadastre-se"** a capa se abre e mostra a primeira folha de **dados pessoais**, como nas agendas de papel: nome, e-mail, senha (repetida), a assinatura que vai se escrevendo e "em caso de perda, favor devolver a…". O nome do cadastro aparece na etiqueta da capa.
+
+## Banco de dados (Supabase)
+
+As tabelas ficam em `supabase/migrations/`, **um arquivo por mudança**, com a data no nome. Rode cada arquivo novo, na ordem do nome, no *SQL Editor* do Supabase (ou com `supabase db push`, se usar o CLI). Uma mudança no banco é sempre um arquivo novo; os que já rodaram não se editam.
+
+| Tabela | O que guarda |
+|---|---|
+| `tasks` | tarefas do dia |
+| `routines` | rotinas |
+| `routine_entries` | como cada rotina ficou em cada dia |
+| `week_notes` | foco da semana (pela segunda-feira) |
+| `goals` | metas do ano |
+| `user_state` | ajustes (`settings`) e estado dos avisos (`meta`), em JSON |
+
+- **Cada pessoa só vê e altera as próprias linhas** (RLS com `auth.uid() = user_id`). Não há `delete`: apagar é marcar `deleted = true`, para o apagamento chegar aos outros aparelhos.
+- **Vence a mudança mais nova** (`updated_at`, em ms). O próprio banco ignora uma versão mais antiga que a guardada (trigger `agenda_sync_guard`), então um aparelho que ficou offline não desfaz o que outro mudou depois.
+- **`synced_at`** é a hora em que a linha chegou no servidor; é por ela que cada aparelho busca o que mudou desde a última vez.
+
+### Sincronização
+
+`src/sync/` liga o store local ao banco. O store (`src/store/agenda.ts`) continua sendo a fonte da tela; a sincronização observa as mudanças, guarda numa fila (no `localStorage`, por conta) e sobe para o Supabase. Na outra direção, busca o que mudou e aplica no store. O Realtime avisa quando outro aparelho mexeu em algo, e a agenda também busca ao voltar para a tela, ao reconectar e a cada 5 minutos.
+
+Na primeira vez que uma conta entra num aparelho, o que já estava nele é juntado com o que está no banco (o mais novo de cada item vence). Em *Ajustes → Conta* aparece o estado da sincronização e o botão "Sincronizar".
 
 ### Modo local (sem Supabase)
 
@@ -74,13 +98,13 @@ Com o app instalado, um toque longo no ícone mostra os atalhos "Hoje", "Revisar
 
 ## Limitações
 
-- **Os dados ficam só no aparelho** (no `localStorage`, separados por conta). O login já identifica você, mas ainda não existe sincronização entre aparelhos. Use *Ajustes → Baixar backup* para guardar uma cópia.
+- **No modo local, os dados ficam só no aparelho** (no `localStorage`, separados por conta). Com o Supabase, eles sincronizam entre os aparelhos.
 - **Avisos com o app fechado** ainda não chegam. Hoje a revisão do dia e o lembrete de domingo aparecem com a agenda aberta (no computador, também com a aba em segundo plano) ou assim que você a abre. No celular, o sistema pausa o app quando ele sai da tela, então o aviso só chega mesmo com o backend (Web Push).
 
 ## Próximos passos (backend)
 
-1. **Tabelas no Supabase com RLS** (`tasks`, `routines`, `routine_entries`, `week_notes`, `settings`), cada linha com `user_id` e uma política `auth.uid() = user_id`. Os tipos em `src/store/types.ts` já têm esse formato, com ids em UUID e `updatedAt` em cada registro.
-2. **Sincronização**: o store (`src/store/agenda.ts`) continua sendo a fonte local, para funcionar offline. As mudanças vão para uma fila que sobe para o Supabase; nos conflitos, vale o `updatedAt` mais recente. O Realtime atualiza os outros aparelhos.
+1. ~~Tabelas no Supabase com RLS~~ (feito: `supabase/migrations/`).
+2. ~~Sincronização entre aparelhos~~ (feito: `src/sync/`).
 3. **Web Push**: chaves VAPID, uma tabela `push_subscriptions`, uma Edge Function que envia e o `pg_cron` disparando a revisão do dia e o domingo no horário de cada pessoa. O service worker já trata o `push` e o clique na notificação (`public/sw-notificacoes.js`).
 
 ## Estrutura
@@ -90,6 +114,7 @@ src/
   auth/AuthProvider.tsx    login (Supabase ou modo local)
   auth/localAccounts.ts    contas do modo local (só neste aparelho)
   store/                   dados (zustand + localStorage), itens do dia, navegação, estado da tela
+  sync/                    sincronização com o Supabase (fila, busca, Realtime)
   features/
     cover/                 capa, etiqueta com o login e folha de dados pessoais (cadastro)
     book/                  caderno: motor de virar páginas (FlipBook), barra, abas, fitinha
@@ -99,6 +124,8 @@ src/
     ui/                    folha (sheet), caixinha de riscar, avisos (toast)
   lib/                     datas, horários no texto, relógio, notificações, PWA
   styles/                  CSS (sem framework): papel, capa, caderno, páginas, itens, folhas
+supabase/
+  migrations/              tabelas, RLS e Realtime (um arquivo por mudança, rodar na ordem)
 public/
   sw-notificacoes.js       clique na notificação e push (carregado pelo service worker)
 ```
