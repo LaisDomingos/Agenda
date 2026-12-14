@@ -28,19 +28,19 @@
   display: none;
 }
 
-/* line-height: 1 nos pedaços com outra fonte/tamanho: sem isso a linha
-   cresce meio pixel e sai da pauta */
+/* horário depois do texto, entre colchetes. line-height: 1 nos pedaços com outra
+   fonte/tamanho: sem isso a linha cresce meio pixel e sai da pauta */
 .item__tinline {
-  display: none;
-  margin-right: 5px;
+  margin-left: 6px;
   line-height: 1;
   font-size: 0.84em;
   font-weight: 700;
   color: var(--ink-soft);
+  white-space: nowrap;
 }
 
 .item--compact .item__tinline {
-  display: inline;
+  margin-left: 4px;
 }
 
 /* ---- caixinha ---- */
@@ -305,16 +305,3 @@
   opacity: 1;
 }
 
-/* fim do horário, a lápis depois do título (no compacto o intervalo já vai antes) */
-.item__until {
-  margin-left: 6px;
-  line-height: 1;
-  font-size: 0.78em;
-  font-weight: 700;
-  color: var(--pencil);
-  white-space: nowrap;
-}
-
-.item--compact .item__until {
-  display: none;
-}
