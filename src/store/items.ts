@@ -31,6 +31,9 @@ export function routineOn(r: Routine, date: DateKey): boolean {
   return r.startDate <= date && (!r.endDate || date <= r.endDate) && r.weekdays.includes(weekdayOf(date))
 }
 
+/** Só espaços ou linhas em branco é o mesmo que não ter observação. */
+const cleanNote = (note = '') => (note.trim() ? note : '')
+
 export function taskItem(t: Task): DayItem {
   return {
     kind: 'task',
@@ -39,7 +42,7 @@ export function taskItem(t: Task): DayItem {
     title: t.title,
     time: t.time,
     endTime: t.time ? (t.endTime ?? null) : null,
-    note: t.note,
+    note: cleanNote(t.note),
     done: t.done,
     missed: !t.done && !!t.missed,
     skipped: false,
@@ -56,7 +59,7 @@ export function routineItem(r: Routine, date: DateKey, e?: RoutineEntry): DayIte
     title: r.title,
     time: r.time,
     endTime: r.time ? (r.endTime ?? null) : null,
-    note: e?.note ?? '',
+    note: cleanNote(e?.note),
     done: !!e?.done,
     missed: !e?.done && !!e?.missed,
     skipped: !!e?.skipped,
@@ -98,11 +101,12 @@ export function buildDayItems(data: Pick<AgendaData, 'tasks' | 'routines' | 'ent
   return list.sort(compareItems)
 }
 
+/** As linhas que aparecem no dia. Rotina pulada sai da página (o Balanço ainda a conta, por buildDayItems). */
 export function useDayItems(date: DateKey): DayItem[] {
   const tasks = useAgenda((s) => s.tasks)
   const routines = useAgenda((s) => s.routines)
   const entries = useAgenda((s) => s.entries)
-  return useMemo(() => buildDayItems({ tasks, routines, entries }, date), [tasks, routines, entries, date])
+  return useMemo(() => buildDayItems({ tasks, routines, entries }, date).filter((i) => !i.skipped), [tasks, routines, entries, date])
 }
 
 export function dayStats(items: DayItem[]) {
@@ -140,13 +144,18 @@ export function setItemTime(item: DayItem, time: string | null, endTime: string 
   else S().updateRoutine(item.id, patch)
 }
 
-export function setItemNote(item: DayItem, note: string) {
+export function setItemNote(item: DayItem, text: string) {
+  const note = cleanNote(text)
   if (item.kind === 'task') S().updateTask(item.id, { note })
   else S().setEntry(item.id, item.date, { note })
 }
 
-export function skipItem(item: DayItem, skipped: boolean) {
-  if (item.kind === 'routine') S().setEntry(item.id, item.date, { skipped, done: false, missed: false })
+/** Tira a rotina deste dia; como a linha some, o aviso permite desfazer. */
+export function skipWithUndo(item: DayItem) {
+  if (item.kind !== 'routine') return
+  const { id, date, done, missed } = item
+  S().setEntry(id, date, { skipped: true, done: false, missed: false })
+  toast(`“${item.title}” saiu deste dia`, { label: 'Desfazer', run: () => S().setEntry(id, date, { skipped: false, done, missed }) })
 }
 
 export function deleteTaskWithUndo(id: string) {

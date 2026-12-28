@@ -159,7 +159,7 @@ function GoalRow({ goal: g }: { goal: Goal }) {
           <span className="glist__title">
             <span className="strike">{g.title}</span>
           </span>
-          {g.note && !open && <span className="glist__note">{g.note}</span>}
+          {g.note.trim() && !open && <span className="glist__note">{g.note.trim()}</span>}
         </button>
         {g.target !== null && (
           <span className="glist__count">

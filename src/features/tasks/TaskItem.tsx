@@ -16,7 +16,7 @@ interface Props {
 
 export const TaskItem = memo(function TaskItem({ item, compact }: Props) {
   const today = useToday()
-  const status = item.done ? 'feita' : item.missed ? 'não feita' : item.skipped ? 'pulada' : 'a fazer'
+  const status = item.done ? 'feita' : item.missed ? 'não feita' : 'a fazer'
 
   return (
     <div
@@ -25,7 +25,6 @@ export const TaskItem = memo(function TaskItem({ item, compact }: Props) {
         compact && 'item--compact',
         item.done && 'is-done',
         item.missed && 'is-missed',
-        item.skipped && 'is-skipped',
         item.kind === 'routine' && 'item--routine',
       )}
     >
@@ -33,7 +32,6 @@ export const TaskItem = memo(function TaskItem({ item, compact }: Props) {
       <span className="item__time" aria-hidden />
       <CheckBox
         state={statusOf(item)}
-        skipped={item.skipped}
         round={item.kind === 'routine'}
         label={checkLabel(statusOf(item), item.title)}
         onToggle={() => toggleItem(item)}
@@ -55,9 +53,8 @@ export const TaskItem = memo(function TaskItem({ item, compact }: Props) {
               <CornerDownRight size={13} aria-hidden />
             </span>
           )}
-          {item.skipped && <span className="item__tag">pulada</span>}
         </span>
-        {item.note && <span className="item__note">{item.note}</span>}
+        {item.note && <span className="item__note">{item.note.trim()}</span>}
       </button>
     </div>
   )
