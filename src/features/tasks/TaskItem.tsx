@@ -54,7 +54,7 @@ export const TaskItem = memo(function TaskItem({ item, compact }: Props) {
             </span>
           )}
         </span>
-        {item.note && <span className="item__note">{item.note}</span>}
+        {item.note && <span className="item__note">{item.note.trim()}</span>}
       </button>
     </div>
   )

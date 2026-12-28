@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, CalendarDays, Check, Clock, NotebookPen, Repeat, Trash2, X } from 'lucide-react'
 import { Sheet } from '../ui/Sheet'
 import { TimeRange } from '../ui/TimeRange'
@@ -43,6 +43,19 @@ export function TaskEditor() {
   )
 }
 
+/** Tudo é salvo na hora; o selo "Salvo" confirma quando a pessoa para de mexer. */
+function useSavedBadge() {
+  const [saved, setSaved] = useState(false)
+  const timer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+  const markChanged = () => {
+    setSaved(false)
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => setSaved(true), 500)
+  }
+  return { saved, markChanged }
+}
+
 function EditorBody({ item }: { item: DayItem }) {
   const today = useToday()
   const originalTitle = useRef(item.title)
@@ -50,16 +63,25 @@ function EditorBody({ item }: { item: DayItem }) {
   const taskToRoutine = useAgenda((s) => s.taskToRoutine)
   const routine = useAgenda((s) => (item.kind === 'routine' ? s.routines[item.id] : undefined))
   const isTask = item.kind === 'task'
+  const { saved, markChanged } = useSavedBadge()
 
   const changeDate = (date: string) => {
     if (!date || date === item.date) return
     moveTask(item.id, { date })
+    markChanged()
     useUi.setState((s) => (s.editing ? { editing: { ...s.editing, date } } : s))
     toast(`Passada para ${relativeDay(date, today)}`)
   }
 
   return (
     <div className="editor">
+      <div className="editor__saved" role="status">
+        {saved && (
+          <span>
+            <Check size={14} aria-hidden /> Salvo
+          </span>
+        )}
+      </div>
       <header className="sheet__head">
         <p className="sheet__eyebrow">
           {isTask ? (
@@ -75,7 +97,10 @@ function EditorBody({ item }: { item: DayItem }) {
         <PaperTextarea
           className={`editor__title${item.done ? ' is-done' : ''}`}
           value={item.title}
-          onChange={(v) => setItemTitle(item, v.replace(/\n/g, ' '))}
+          onChange={(v) => {
+            setItemTitle(item, v.replace(/\n/g, ' '))
+            markChanged()
+          }}
           onBlur={() => {
             if (!item.title.trim()) setItemTitle(item, originalTitle.current)
           }}
@@ -93,7 +118,14 @@ function EditorBody({ item }: { item: DayItem }) {
         <span className="field__label">
           <Clock size={15} aria-hidden /> Horário (opcional)
         </span>
-        <TimeRange start={item.time} end={item.endTime} onChange={(s, e) => setItemTime(item, s, e)} />
+        <TimeRange
+          start={item.time}
+          end={item.endTime}
+          onChange={(s, e) => {
+            setItemTime(item, s, e)
+            markChanged()
+          }}
+        />
       </div>
 
       {isTask && (
@@ -123,7 +155,10 @@ function EditorBody({ item }: { item: DayItem }) {
         <PaperTextarea
           className="editor__note"
           value={item.note}
-          onChange={(v) => setItemNote(item, v)}
+          onChange={(v) => {
+            setItemNote(item, v)
+            markChanged()
+          }}
           autoGrow
           rows={2}
           placeholder="Detalhes, endereço, o que levar, como foi…"

@@ -31,6 +31,9 @@ export function routineOn(r: Routine, date: DateKey): boolean {
   return r.startDate <= date && (!r.endDate || date <= r.endDate) && r.weekdays.includes(weekdayOf(date))
 }
 
+/** Só espaços ou linhas em branco é o mesmo que não ter observação. */
+const cleanNote = (note = '') => (note.trim() ? note : '')
+
 export function taskItem(t: Task): DayItem {
   return {
     kind: 'task',
@@ -39,7 +42,7 @@ export function taskItem(t: Task): DayItem {
     title: t.title,
     time: t.time,
     endTime: t.time ? (t.endTime ?? null) : null,
-    note: t.note,
+    note: cleanNote(t.note),
     done: t.done,
     missed: !t.done && !!t.missed,
     skipped: false,
@@ -56,7 +59,7 @@ export function routineItem(r: Routine, date: DateKey, e?: RoutineEntry): DayIte
     title: r.title,
     time: r.time,
     endTime: r.time ? (r.endTime ?? null) : null,
-    note: e?.note ?? '',
+    note: cleanNote(e?.note),
     done: !!e?.done,
     missed: !e?.done && !!e?.missed,
     skipped: !!e?.skipped,
@@ -141,7 +144,8 @@ export function setItemTime(item: DayItem, time: string | null, endTime: string 
   else S().updateRoutine(item.id, patch)
 }
 
-export function setItemNote(item: DayItem, note: string) {
+export function setItemNote(item: DayItem, text: string) {
+  const note = cleanNote(text)
   if (item.kind === 'task') S().updateTask(item.id, { note })
   else S().setEntry(item.id, item.date, { note })
 }
