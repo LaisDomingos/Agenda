@@ -13,7 +13,7 @@ import {
   setItemNote,
   setItemTime,
   setItemTitle,
-  skipItem,
+  skipWithUndo,
   taskItem,
   setItemStatus,
   type DayItem,
@@ -147,8 +147,15 @@ function EditorBody({ item }: { item: DayItem }) {
           </>
         )}
         {!isTask && (
-          <button type="button" className="btn" onClick={() => skipItem(item, !item.skipped)}>
-            {item.skipped ? 'Fazer neste dia' : 'Pular este dia'}
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              closeEditor()
+              skipWithUndo(item)
+            }}
+          >
+            Pular este dia
           </button>
         )}
         {!isTask && (

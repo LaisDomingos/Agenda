@@ -7,7 +7,7 @@ import { formatRange } from '../../lib/time'
 import { plural } from '../../lib/utils'
 import { cap, dateLong, relativeDay, shiftDay, weekdayOf, WEEKDAY_FULL, type DateKey } from '../../lib/dates'
 import { useAgenda } from '../../store/agenda'
-import { dayStats, isPending, itemKey, setItemDone, setItemStatus, skipItem, useDayItems, type DayItem } from '../../store/items'
+import { dayStats, isPending, itemKey, setItemDone, setItemStatus, skipWithUndo, useDayItems, type DayItem } from '../../store/items'
 import { closeReview, toast, useUi } from '../../store/ui'
 
 export function DayReview() {
@@ -83,7 +83,7 @@ function ReviewBody({ date }: { date: DateKey }) {
                     <ArrowRight size={15} aria-hidden /> {cap(nextLabel)}
                   </button>
                 ) : (
-                  <button type="button" className="btn btn--sm" onClick={() => skipItem(i, true)}>
+                  <button type="button" className="btn btn--sm" onClick={() => skipWithUndo(i)}>
                     Pular
                   </button>
                 )}

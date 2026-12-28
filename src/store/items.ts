@@ -98,11 +98,12 @@ export function buildDayItems(data: Pick<AgendaData, 'tasks' | 'routines' | 'ent
   return list.sort(compareItems)
 }
 
+/** As linhas que aparecem no dia. Rotina pulada sai da página (o Balanço ainda a conta, por buildDayItems). */
 export function useDayItems(date: DateKey): DayItem[] {
   const tasks = useAgenda((s) => s.tasks)
   const routines = useAgenda((s) => s.routines)
   const entries = useAgenda((s) => s.entries)
-  return useMemo(() => buildDayItems({ tasks, routines, entries }, date), [tasks, routines, entries, date])
+  return useMemo(() => buildDayItems({ tasks, routines, entries }, date).filter((i) => !i.skipped), [tasks, routines, entries, date])
 }
 
 export function dayStats(items: DayItem[]) {
@@ -145,8 +146,12 @@ export function setItemNote(item: DayItem, note: string) {
   else S().setEntry(item.id, item.date, { note })
 }
 
-export function skipItem(item: DayItem, skipped: boolean) {
-  if (item.kind === 'routine') S().setEntry(item.id, item.date, { skipped, done: false, missed: false })
+/** Tira a rotina deste dia; como a linha some, o aviso permite desfazer. */
+export function skipWithUndo(item: DayItem) {
+  if (item.kind !== 'routine') return
+  const { id, date, done, missed } = item
+  S().setEntry(id, date, { skipped: true, done: false, missed: false })
+  toast(`“${item.title}” saiu deste dia`, { label: 'Desfazer', run: () => S().setEntry(id, date, { skipped: false, done, missed }) })
 }
 
 export function deleteTaskWithUndo(id: string) {
